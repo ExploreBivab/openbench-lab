@@ -22,7 +22,7 @@ The default branch `main` contains both the offline Python toolkit and browser a
 
 ## Numerical benchmark and supported batteries
 
-[Read the reproducible MATLAB-compatible benchmark](docs/benchmark.md). Independent exact-arithmetic comparison passed for the browser and Python engines. The included MATLAB script uses native cumtrapz; actual MATLAB execution is pending. Supports measured discharge logs from any cell or pack chemistry/form factor with suitable measurement conditions; not a universal SOC model.
+[Read the reproducible MATLAB-compatible benchmark](docs/benchmark.md). Independent exact-arithmetic comparison passed for the browser and Python engines. Native MATLAB R2025b Update 7 also passed both point-by-point tests using cumtrapz (maximum absolute error 4.55e-13; tolerance 1e-9). [Verified MATLAB CI log](https://github.com/ExploreBivab/openbench-lab/actions/runs/50654695335/job/156303841200#step:4:7). Supports measured discharge logs from any cell or pack chemistry/form factor with suitable measurement conditions; not a universal SOC model.
 
 ## Estimated final SOC and precision
 

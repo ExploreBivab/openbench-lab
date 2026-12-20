@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Verified native MATLAB R2025b Update 7 benchmark: both synthetic traces passed at 1e-9 tolerance; documented execution logs.
 - Document independent arithmetic benchmark and MATLAB reproduction script; add Excel report and subtle report attribution, LinkedIn header link. — browser audit hardening
 - Correct unit suggestions for underscore-delimited headers and remapped columns.
 - Add full-precision analyzed trace export, cumulative charge/SOC plots and captured analysis settings.
