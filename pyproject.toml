@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openbench-lab"
+version = "0.1.0"
+description = "Offline electronics discharge and hardware validation analysis toolkit"
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Scientific/Engineering"]
+
+[project.scripts]
+openbench = "openbench.cli:main"
+
+[tool.setuptools]
+packages = ["openbench"]
