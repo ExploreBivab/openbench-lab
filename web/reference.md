@@ -22,6 +22,7 @@ Do not use rated voltage in place of a measurement, combine mA and A, or enter u
 | Cutoff (V) | Lowest allowed loaded voltage, taken from the battery/device specification or approved validation procedure; analysis ends at its first crossing |
 | Time limit (min) | Maximum elapsed test time from your test protocol; leave blank to use the recorded duration or cutoff |
 | Reference capacity (mAh) | Nominal/rated capacity from the cell manufacturer's datasheet, for matching load, temperature and cutoff where possible. Alternatively use an independently measured reference under the same conditions. Leave blank if unknown |
+| Initial SOC (%) | Known starting state of charge (0–100%). Enter 100 only if the battery is known to be full. Requires reference capacity. Shared by all runs. |
 | Min. delivered (mAh) | Required delivered charge from the approved acceptance specification, not necessarily the rated capacity |
 | Min. duration (min) | Required operating time under the specified test conditions; leave blank if not defined |
 
@@ -36,10 +37,12 @@ Let t be elapsed time in seconds, I be measured current in mA and V be loaded vo
 - Duration (min) = (last analyzed time − first time)/60.
 - Average current (mA) = Q × 3600 / duration in seconds, when duration is positive.
 - Reference capacity delivered (%) = 100 × Q / reference capacity. This is a utilization ratio, NOT remaining SOC, state of health, or efficiency. A value above 100% is possible; do not clamp it.
+- Estimated final SOC (%) = initial SOC (%) − 100 × Q / reference capacity. Requires both known initial SOC and a comparable capacity. N/A if unknown or if delivered charge exceeds available charge. Not a validated SOC model.
+- Voltage values display three decimal places (0.001 V); integration retains original measurement precision.
 - Cutoff interpolation: f = (V_A − V_cutoff)/(V_A − V_B); t_cutoff = t_A + f × (t_B − t_A). Current and voltage at cutoff are linearly interpolated.
 - Acceptance: each configured minimum is compared inclusively with the measured result; all configured criteria must pass.
 
-Example: 10 mA constant for 30 min with voltage decreasing linearly from 3.0 V to 2.5 V gives Q = 5 mAh and E = 13.75 mWh. With a supplied 10 mAh reference, delivered reference capacity is 50%; it does not establish remaining SOC.
+Example: 10 mA constant for 30 min with voltage decreasing linearly from 3.0 V to 2.5 V gives Q = 5 mAh and E = 13.75 mWh. With a supplied 10 mAh reference, delivered reference capacity is 50%; with known initial SOC of 100%, the estimated final SOC is 50%. Without initial SOC it is unavailable.
 
 ## Interpretation and limitations
 Compare batteries under matched loads, temperature, sample interval, cutoff and protocol. Higher delivered charge alone does not prove a universally better battery. Graphs show sampled terminal voltage/current, not open-circuit voltage. The integration assumes trapezoidal segments and cannot recover missing measurements or sudden changes between samples. For large datasets charts are downsampled, but all analyzed measurements are integrated. The app supports .csv/.xlsx; not legacy .xls. Workbooks use cached numeric formula results only. Use nonconfidential data when submitting feedback. Validate against your own test procedure before relying on a result.
