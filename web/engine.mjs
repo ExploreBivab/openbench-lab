@@ -28,7 +28,16 @@ export async function parseXLSX(bytes){
  }
  if(!sheets.length)throw Error('No readable worksheet with data.');return sheets;
 }
-function timeValue(x,unit){x=String(x??'').trim();if(x.includes(':')){let p=x.split(':').map(Number);if(p.length<2||p.length>3||p.some(n=>!Number.isFinite(n)||n<0)||p.slice(1).some(n=>n>=60))throw Error('Invalid time string');return p.reduce((a,b)=>a*60+b,0);}if(x==='')throw Error('Missing time');return Number(x)*({s:1,min:60,h:3600,day:86400}[unit]);}
+// Headers normalize common separators, including underscore-delimited instrument exports.
+export function inferUnits(time,voltage,current){
+ const tokens=h=>String(h??'').toLowerCase().replace(/[µμ]/g,'u').split(/[^a-z0-9]+/);
+ const t=tokens(time),v=tokens(voltage),i=tokens(current);
+ const has=(a,...b)=>b.some(x=>a.includes(x));
+ return {timeUnit:has(t,'min','mins','minute','minutes')?'min':has(t,'h','hr','hrs','hour','hours')?'h':has(t,'d','day','days')?'day':'s',
+ vUnit:has(v,'mv','millivolt','millivolts')?'mV':'V',
+ iUnit:has(i,'ua','microamp','microamps','microampere','microamperes')?'uA':has(i,'a','amp','amps','ampere','amperes')?'A':'mA'};
+}
+function timeValue(x,unit){x=String(x??'').trim();if(x.includes(':')){let items=x.split(':');if(items.some(n=>!n.trim()))throw Error('Invalid time string');let p=items.map(Number);if(p.length<2||p.length>3||p.some(n=>!Number.isFinite(n)||n<0)||p.slice(1).some(n=>n>=60))throw Error('Invalid time string');return p.reduce((a,b)=>a*60+b,0);}if(x==='')throw Error('Missing time');return Number(x)*({s:1,min:60,h:3600,day:86400}[unit]);}
 export function extract(rows,m){
  if(!rows||rows.length<3)throw Error('A header and at least two measurement rows are required.');
  if(new Set([m.t,m.v,m.i]).size!==3)throw Error('Select three different columns.');
@@ -39,6 +48,7 @@ export function extract(rows,m){
  if(points.length<2)throw Error('At least two valid measurements required.');return points;
 }
 export function analyze(name,raw,opts={}){
+ if(!Array.isArray(raw)||raw.length<2||raw.length>=MAX_ROWS||raw.some((p,i)=>!p||![p.t,p.v,p.i].every(x=>Number.isFinite(x)&&x>=0)||(i>0&&p.t<=raw[i-1].t)))throw Error('Invalid measurement sequence.');
  const passPct=opts.passPct??75,partialPct=opts.partialPct??50;
  if(![passPct,partialPct].every(Number.isFinite)||partialPct<0||passPct<=partialPct||passPct>100)throw Error("Capacity thresholds require 0 ≤ partial < pass ≤ 100.");
  const cutoff=opts.cutoff??null,limit=opts.duration??null,reference=opts.reference??null,initial=opts.initial??null;
@@ -55,8 +65,17 @@ export function analyze(name,raw,opts={}){
  const seconds=points.at(-1).t-first;if(![seconds,q,e].every(Number.isFinite))throw Error('Numerical overflow.');
  const checks=[];for(const [label,min,val,unit] of [['Capacity',opts.minQ,q,'mAh'],['Duration',opts.minT,seconds/60,'min']])if(min!=null){if(!Number.isFinite(min)||min<0)throw Error(label+' minimum invalid.');checks.push({label,min,val,unit,pass:val>=min||Math.abs(val-min)<=1e-12*Math.max(1,Math.abs(val),Math.abs(min))});}
  const pct=reference===null?null:100*q/reference, remaining=initial===null?null:initial-pct;
+ if(pct!==null&&!Number.isFinite(pct))throw Error('Reference percentage overflow.');
  const soc=remaining!==null&&remaining>=-1e-9?Math.max(0,remaining):null;
  return {name,points,originalCount:raw.length,seconds,q,e,mean:seconds?q*3600/seconds:0,startV:points[0].v,endV:points.at(-1).v,minV:points.reduce((v,p)=>Math.min(v,p.v),Infinity),reason,reference,initial,pct,soc,passPct,partialPct,grade:capacityGrade(pct,passPct,partialPct),checks,verdict:checks.length?checks.every(c=>c.pass)?'PASS':'FAIL':'Not set'};
+}
+// One trace row per analyzed sample, including any interpolated endpoint.
+export function cumulativeTrace(run){
+ let q=0,e=0;return run.points.map((p,j)=>{if(j){const a=run.points[j-1],dt=p.t-a.t;q+=dt*(a.i+p.i)/7200;e+=dt*(a.v*a.i+p.v*p.i)/7200;}
+ const pct=run.reference===null?null:q/run.reference*100;
+ const soc=run.soc===null?null:Math.max(0,run.initial-pct);
+ return {t:p.t-run.points[0].t,v:p.v,i:p.i,q,e,pct,soc};
+ });
 }
 export const fmt=(n,d=3)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,useGrouping:false});
 export function capacityGrade(pct,pass=75,partial=50){if(pct===null)return "NOT EVALUATED";const ge=(a,b)=>a>=b||Math.abs(a-b)<=1e-12*Math.max(1,Math.abs(a),Math.abs(b));return ge(pct,pass)?"PASS":ge(pct,partial)?"PARTIALLY ACCEPTABLE":"NOT ACCEPTABLE";}

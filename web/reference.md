@@ -26,7 +26,7 @@ Do not use rated voltage in place of a measurement, combine mA and A, or enter u
 | Min. delivered (mAh) | Required delivered charge from the approved acceptance specification, not necessarily the rated capacity |
 | Min. duration (min) | Required operating time under the specified test conditions; leave blank if not defined |
 
-All numerical settings are optional. No acceptance limits = no PASS/FAIL. If both cutoff and time limit are set, the first reached is used. Cutoff crossing is interpolated between samples; a test beginning below cutoff has zero analyzed duration.
+All numerical settings are optional. No reference = no capacity grade; no additional minimum limits = no additional PASS/FAIL. If both cutoff and time limit are set, the first reached is used. Cutoff crossing is interpolated between samples; a test beginning below cutoff has zero analyzed duration.
 
 ## Formula reference
 Let t be elapsed time in seconds, I be measured current in mA and V be loaded voltage in V. For consecutive samples A and B, Δt = t_B − t_A.
@@ -46,6 +46,9 @@ Example: 10 mA constant for 30 min with voltage decreasing linearly from 3.0 V t
 
 ## Interpretation and limitations
 Compare batteries under matched loads, temperature, sample interval, cutoff and protocol. Higher delivered charge alone does not prove a universally better battery. Graphs show sampled terminal voltage/current, not open-circuit voltage. The integration assumes trapezoidal segments and cannot recover missing measurements or sudden changes between samples. For large datasets charts are downsampled, but all analyzed measurements are integrated. The app supports .csv/.xlsx; not legacy .xls. Workbooks use cached numeric formula results only. Use nonconfidential data when submitting feedback. Validate against your own test procedure before relying on a result.
+
+### Audit trace
+The analyzed trace CSV includes each accepted sample and any interpolated endpoint, elapsed seconds, full-precision voltage/current, cumulative charge and energy, delivered reference percentage, and estimated remaining SOC (blank when assumptions are invalid). Review automatically suggested units before analysis. The browser plots cumulative delivered capacity and estimated SOC when available.
 
 License: MIT | https://github.com/ExploreBivab/openbench-lab
 

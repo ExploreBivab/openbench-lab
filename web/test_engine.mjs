@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {analyze,capacityGrade,makePptx,voltageFmt} from './engine.mjs';
+import {analyze,capacityGrade,makePptx,voltageFmt,inferUnits,extract,parseCSV,cumulativeTrace} from './engine.mjs';
 for(const [v,g] of [[null,'NOT EVALUATED'],[49.99,'NOT ACCEPTABLE'],[50,'PARTIALLY ACCEPTABLE'],[74.99,'PARTIALLY ACCEPTABLE'],[75,'PASS'],[80,'PASS']]) assert.equal(capacityGrade(v),g);
 assert.equal(capacityGrade(79.99,80),'PARTIALLY ACCEPTABLE');
 const raw=[{t:0,v:3.1234,i:10},{t:2880,v:2.5432,i:10}];
@@ -11,3 +11,16 @@ assert.throws(()=>analyze('Bad',raw,{passPct:50,partialPct:75}));
 const ppt=await makePptx([run],{reference:10,initial:100,passPct:80});
 assert.ok(ppt.byteLength>10000);
 console.log('Browser engine: boundary cases, SOC, precision, PPTX generation passed');
+
+assert.deepEqual(inferUnits('time_h','voltage_mv','current_a'),{timeUnit:'h',vUnit:'mV',iUnit:'A'});
+assert.deepEqual(inferUnits('Elapsed time (min)','Loaded voltage (V)','Current (µA)'),{timeUnit:'min',vUnit:'V',iUnit:'uA'});
+const rows=parseCSV('time_h,voltage_mv,current_a\n0,3000,0.01\n1,2500,0.01');
+const converted=extract(rows,{t:0,v:1,i:2,...inferUnits(...rows[0])});
+assert.equal(analyze('units',converted).q,10);
+assert.equal(analyze('units',converted).endV,2.5);
+assert.throws(()=>analyze('invalid',[{t:0,v:3,i:10},{t:0,v:2,i:10}]));
+const trace=cumulativeTrace(run);
+assert.equal(trace.at(-1).q,run.q);assert.equal(trace.at(-1).soc,run.soc);
+assert.equal(trace[0].soc,100);
+assert.throws(()=>extract([['t','v','i'],['1::2',3,1],['130',2,1]],{t:0,v:1,i:2,timeUnit:'s',vUnit:'V',iUnit:'mA'}));
+console.log('Audit: input units, sequence validation, cumulative trace and SOC passed');
