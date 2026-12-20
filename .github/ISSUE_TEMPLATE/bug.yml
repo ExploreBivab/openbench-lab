@@ -1,0 +1,22 @@
+name: Bug report
+description: Report an error with a reproducible example
+body:
+  - type: input
+    id: version
+    attributes:
+      label: OpenBench and Python versions / OS
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Include a synthetic or publishable minimal CSV and the exact command.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected versus actual result
+    validations:
+      required: true

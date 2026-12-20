@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a practical validation workflow improvement
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Lab workflow or user need
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed behavior and acceptance criteria
+    validations:
+      required: true
