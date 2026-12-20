@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+- Configurable capacity screening (75% pass, 50% partial), distinctly labeled from remaining SOC.
+- Browser and Python metrics and reports aligned; updated guide and examples.
+- Browser source included with offline toolkit on main.
+
 ## 0.2.0
 - Three-decimal voltage display and full-precision integration.
 - Optional initial SOC and conditional estimated final SOC in reports and exports.

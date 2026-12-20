@@ -19,6 +19,8 @@ def main(argv=None):
     a.add_argument("--max-duration-s",type=float)
     a.add_argument("--reference-mah",type=float)
     a.add_argument("--initial-soc-pct",type=float,help="Known starting SOC (0–100); requires reference capacity")
+    a.add_argument("--capacity-pass-pct",type=float,default=75,help="Illustrative delivery pass threshold; use approved procedure")
+    a.add_argument("--capacity-partial-pct",type=float,default=50,help="Illustrative partial acceptance threshold")
     a.add_argument("--limits",type=Path,help="Acceptance limit JSON")
     a.add_argument("--out",type=Path,default=Path("results"))
     serve=sub.add_parser("serve",help="Start the offline local dashboard")
@@ -34,7 +36,7 @@ def main(argv=None):
         limits=json.loads(args.limits.read_text(encoding="utf-8")) if args.limits else None
         records=[]
         for i,path in enumerate(args.csv,1):
-            result,points=analyze(read_csv(path.read_text(encoding="utf-8")),args.cutoff_v,args.max_duration_s,args.reference_mah,args.initial_soc_pct)
+            result,points=analyze(read_csv(path.read_text(encoding="utf-8")),args.cutoff_v,args.max_duration_s,args.reference_mah,args.initial_soc_pct,args.capacity_pass_pct,args.capacity_partial_pct)
             verdict=evaluate(result,limits) if limits is not None else None
             records.append((f"{i:02d}_{path.stem}",path.name,result,points,verdict))
         args.out.mkdir(parents=True,exist_ok=True)

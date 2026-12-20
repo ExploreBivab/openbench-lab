@@ -73,3 +73,16 @@ class CoreTest(unittest.TestCase):
         self.assertIsNone(analyze(data, reference_mah=5, initial_soc_pct=100)[0].estimated_final_soc_pct)
         for kwargs in ({"initial_soc_pct":100},{"reference_mah":20,"initial_soc_pct":101},{"reference_mah":20,"initial_soc_pct":-1}):
             with self.assertRaises(ValueError): analyze(data,**kwargs)
+
+    def test_capacity_screening_boundaries(self):
+        from openbench.core import capacity_grade
+        for value,grade in [(None,"NOT EVALUATED"),(49.99,"NOT ACCEPTABLE"),(50,"PARTIALLY ACCEPTABLE"),(74.99,"PARTIALLY ACCEPTABLE"),(75,"PASS"),(80,"PASS")]:
+            self.assertEqual(capacity_grade(value),grade)
+        self.assertEqual(capacity_grade(79.99,80),"PARTIALLY ACCEPTABLE")
+        data=samples((0,3.1234,10),(2880,2.5432,10))
+        r,_=analyze(data,reference_mah=10,initial_soc_pct=100,capacity_pass_pct=80)
+        self.assertEqual(r.capacity_grade,"PASS")
+        self.assertEqual(r.estimated_final_soc_pct,20)
+        self.assertEqual(r.reference_capacity_delivered_pct,80)
+        with self.assertRaises(ValueError):
+            analyze(data,capacity_pass_pct=50,capacity_partial_pct=75)
