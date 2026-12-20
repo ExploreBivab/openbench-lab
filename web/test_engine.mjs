@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {analyze,capacityGrade,makePptx,voltageFmt} from './engine.mjs';
+for(const [v,g] of [[null,'NOT EVALUATED'],[49.99,'NOT ACCEPTABLE'],[50,'PARTIALLY ACCEPTABLE'],[74.99,'PARTIALLY ACCEPTABLE'],[75,'PASS'],[80,'PASS']]) assert.equal(capacityGrade(v),g);
+assert.equal(capacityGrade(79.99,80),'PARTIALLY ACCEPTABLE');
+const raw=[{t:0,v:3.1234,i:10},{t:2880,v:2.5432,i:10}];
+const run=analyze('Synthetic',raw,{reference:10,initial:100,passPct:80});
+assert.equal(run.pct,80);assert.equal(run.soc,20);assert.equal(run.grade,'PASS');
+assert.equal(voltageFmt(run.endV),'2.543');
+assert.equal(analyze('Synthetic',raw,{}).grade,'NOT EVALUATED');
+assert.throws(()=>analyze('Bad',raw,{passPct:50,partialPct:75}));
+const ppt=await makePptx([run],{reference:10,initial:100,passPct:80});
+assert.ok(ppt.byteLength>10000);
+console.log('Browser engine: boundary cases, SOC, precision, PPTX generation passed');
