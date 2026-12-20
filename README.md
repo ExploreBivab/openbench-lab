@@ -1,12 +1,26 @@
 # OpenBench Lab
 
-A dependency-free, offline electronics validation toolkit for battery discharge data.
+**[▶ LAUNCH LIVE WEB APP](https://explorebivab.github.io/openbench-lab/)** · **[READ REFERENCE GUIDE](https://explorebivab.github.io/openbench-lab/web/reference.html)** · **[WEBSITE SOURCE](https://github.com/ExploreBivab/openbench-lab/tree/web-app/web)**
+
+Open-source battery discharge analysis and reporting for engineers, researchers and students. Use the browser studio or the dependency-free offline Python toolkit.
 
 OpenBench Lab turns raw measurement CSVs into traceable capacity and energy calculations, acceptance checks, interactive local analysis, and portable reports. It is intended for lab engineers, hardware students, and validation teams that need repeatable results without a spreadsheet macro or cloud service.
 
 > **Status:** v0.1.0 initial release candidate. The included measurements are synthetic; no claim of real-world accuracy, hardware compatibility or user adoption is made. Please validate against independently measured reference data before using for decisions.
 
-## Quick start
+## Browser workflow — free, no installation
+
+| [📖 Reference guide & formulas](https://explorebivab.github.io/openbench-lab/web/reference.html) | [⬇ Download starter kit](https://explorebivab.github.io/openbench-lab/web/OpenBench_Starter_Kit.zip) | [💻 Browse website source](https://github.com/ExploreBivab/openbench-lab/tree/web-app/web) |
+| --- | --- | --- |
+| Understand settings, units and calculations | Blank CSV/Excel templates and sample data | All browser code in the web-app branch |
+
+No need to clone this repository, install Python, create an account, or send measurements to a server. Upload CSV/Excel (.xlsx), select your measurement columns and units, enter optional battery test criteria, analyze, then download an editable PowerPoint, HTML report, or CSV summary.
+
+**Individual downloads:** [Blank CSV](https://explorebivab.github.io/openbench-lab/web/measurement_template.csv) · [Blank Excel](https://explorebivab.github.io/openbench-lab/web/measurement_template.xlsx) · [Sample workbook](https://explorebivab.github.io/openbench-lab/web/sample_measurements.xlsx).
+
+The default branch `main` contains the original offline Python toolkit. The browser application is maintained separately in [`web-app/web/`](https://github.com/ExploreBivab/openbench-lab/tree/web-app/web). You do not need to change branches to launch the live app. Both are open source. Independent validation remains necessary; sample data are synthetic.
+
+## Quick start — offline Python toolkit
 
 Requires Python 3.10+ (no third-party runtime packages). Download or clone the repository, then run from its root:
 
