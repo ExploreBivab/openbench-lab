@@ -6,7 +6,20 @@ OpenBench Lab turns raw measurement CSVs into traceable capacity and energy calc
 
 > **Status:** v0.1.0 initial release candidate. The included measurements are synthetic; no claim of real-world accuracy, hardware compatibility or user adoption is made. Please validate against independently measured reference data before using for decisions.
 
-## Quick start
+## Use OpenBench directly in your browser
+
+**[Launch OpenBench Report Studio — no installation required](https://explorebivab.github.io/openbench-lab/)**
+
+No need to clone this repository, install Python, create an account, or send measurements to a server. Upload CSV/Excel (.xlsx), select your measurement columns and units, enter optional battery test criteria, analyze, then download an editable PowerPoint, HTML report, or CSV summary.
+
+- [Download the starter kit (ZIP)](https://explorebivab.github.io/openbench-lab/web/OpenBench_Starter_Kit.zip): blank CSV and Excel templates, synthetic sample measurements and a reference explaining formulas and terminology.
+- [Blank CSV template](https://explorebivab.github.io/openbench-lab/web/measurement_template.csv) | [Blank Excel template](https://explorebivab.github.io/openbench-lab/web/measurement_template.xlsx)
+- [Read the reference guide](https://explorebivab.github.io/openbench-lab/web/reference.html).
+- [Browse browser application source in the web/ folder](https://github.com/ExploreBivab/openbench-lab/tree/web-app/web).
+
+Use the **web-app** branch for the browser interface, or the **main** branch for the offline Python toolkit and CLI below. Both are open source. Independent validation remains necessary; sample data are synthetic.
+
+## Quick start — offline Python toolkit
 
 Requires Python 3.10+ (no third-party runtime packages). Download or clone the repository, then run from its root:
 
