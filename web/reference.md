@@ -59,3 +59,7 @@ License: MIT | https://github.com/ExploreBivab/openbench-lab
 **Estimated final SOC (%) = known initial SOC − delivered capacity (%).** SOC describes remaining charge, not delivered capacity or health. Example: with 10 mAh reference, 100% initial SOC and 8 mAh delivered, delivery is 80% (PASS at 75% or 80%) and estimated remaining SOC is 20%. A fully discharged battery at the specified endpoint can perform well despite low final SOC. A higher final SOC is preferable only when a specified reserve is the objective. Without known initial SOC or with inconsistent inputs, SOC is N/A. Reference capacity should reflect usable capacity under matching conditions; a datasheet rating alone does not validate SOC. SOH is present full-charge capacity divided by rated capacity, not estimated here.
 
 Additional capacity/time acceptance checks remain separate; a capacity grade does not override failed checks. Use unrounded values for grading and 3 decimal places for displayed voltage.
+
+## MathWorks reference and battery scope
+
+See [benchmark and MATLAB reproduction script](https://github.com/ExploreBivab/openbench-lab/blob/main/docs/benchmark.md) and [MathWorks Coulomb Counting](https://www.mathworks.com/help/simscape-battery/ref/socestimatorcoulombcountingvariablecapacity.html). Independent numerical parity passed; actual MATLAB run pending. Applicable to discharge measurements across chemistries and cell/pack form factors; SOC requires a known starting SOC and comparable usable capacity. Not a charge, thermal, aging or safety model.
