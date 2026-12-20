@@ -14,11 +14,15 @@ OpenBench Lab turns raw measurement CSVs into traceable capacity and energy calc
 | --- | --- | --- |
 | Understand settings, units and calculations | Blank CSV/Excel templates and sample data | All browser code in the default main branch |
 
-No need to clone this repository, install Python, create an account, or send measurements to a server. Upload CSV/Excel (.xlsx), select your measurement columns and units, enter optional battery test criteria, analyze, then download an editable PowerPoint, HTML report, or CSV summary or analyzed point-by-point trace.
+No need to clone this repository, install Python, create an account, or send measurements to a server. Upload CSV/Excel (.xlsx), select your measurement columns and units, enter optional battery test criteria, analyze, then download an editable PowerPoint, Excel workbook, HTML report, or CSV summary or analyzed point-by-point trace.
 
 **Individual downloads:** [Blank CSV](https://explorebivab.github.io/openbench-lab/web/measurement_template.csv) · [Blank Excel](https://explorebivab.github.io/openbench-lab/web/measurement_template.xlsx) · [Sample workbook](https://explorebivab.github.io/openbench-lab/web/sample_measurements.xlsx).
 
 The default branch `main` contains both the offline Python toolkit and browser application in [`web/`](https://github.com/ExploreBivab/openbench-lab/tree/main/web). You do not need to change branches to launch the live app. Both are open source. Independent validation remains necessary; sample data are synthetic.
+
+## Numerical benchmark and supported batteries
+
+[Read the reproducible MATLAB-compatible benchmark](docs/benchmark.md). Independent exact-arithmetic comparison passed for the browser and Python engines. The included MATLAB script uses native cumtrapz; actual MATLAB execution is pending. Supports measured discharge logs from any cell or pack chemistry/form factor with suitable measurement conditions; not a universal SOC model.
 
 ## Estimated final SOC and precision
 

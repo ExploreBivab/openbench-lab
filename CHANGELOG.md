@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased — browser audit hardening
+## Unreleased
+- Document independent arithmetic benchmark and MATLAB reproduction script; add Excel report and subtle report attribution, LinkedIn header link. — browser audit hardening
 - Correct unit suggestions for underscore-delimited headers and remapped columns.
 - Add full-precision analyzed trace export, cumulative charge/SOC plots and captured analysis settings.
 - Extend browser test coverage and CI.
