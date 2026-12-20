@@ -14,7 +14,7 @@ OpenBench Lab turns raw measurement CSVs into traceable capacity and energy calc
 | --- | --- | --- |
 | Understand settings, units and calculations | Blank CSV/Excel templates and sample data | All browser code in the default main branch |
 
-No need to clone this repository, install Python, create an account, or send measurements to a server. Upload CSV/Excel (.xlsx), select your measurement columns and units, enter optional battery test criteria, analyze, then download an editable PowerPoint, HTML report, or CSV summary.
+No need to clone this repository, install Python, create an account, or send measurements to a server. Upload CSV/Excel (.xlsx), select your measurement columns and units, enter optional battery test criteria, analyze, then download an editable PowerPoint, HTML report, or CSV summary or analyzed point-by-point trace.
 
 **Individual downloads:** [Blank CSV](https://explorebivab.github.io/openbench-lab/web/measurement_template.csv) · [Blank Excel](https://explorebivab.github.io/openbench-lab/web/measurement_template.xlsx) · [Sample workbook](https://explorebivab.github.io/openbench-lab/web/sample_measurements.xlsx).
 
@@ -114,7 +114,11 @@ Exit codes: 0 = analysis completed and any configured checks pass; 1 = invalid i
 }
 ```
 
-Other supported keys: `min_delivered_mwh`, `min_end_voltage_v`. Limits are inclusive minima (with a floating-point equality tolerance of 1e-12, not a measurement uncertainty allowance). A run with no limits has no pass/fail judgement. Use thresholds justified by your own test specification, not the illustrative thresholds above.
+Other supported keys: `min_delivered_mwh`, `min_end_voltage_v`. Limits are inclusive minima (with a floating-point equality tolerance of 1e-12, not a measurement uncertainty allowance). A run with no additional limits has no additional pass/fail judgement; capacity screening is evaluated only with a reference capacity. Use thresholds justified by your own test specification, not the illustrative thresholds above.
+
+## Verification
+
+Run `python -m unittest discover -s tests -v` and `node web/test_engine.mjs` for the browser engine. The browser export includes a full-precision analyzed trace for independent checks, including cumulative capacity and estimated SOC.
 
 ## Development and contribution
 

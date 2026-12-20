@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — browser audit hardening
+- Correct unit suggestions for underscore-delimited headers and remapped columns.
+- Add full-precision analyzed trace export, cumulative charge/SOC plots and captured analysis settings.
+- Extend browser test coverage and CI.
+
 ## 0.3.0
 - Configurable capacity screening (75% pass, 50% partial), distinctly labeled from remaining SOC.
 - Browser and Python metrics and reports aligned; updated guide and examples.
