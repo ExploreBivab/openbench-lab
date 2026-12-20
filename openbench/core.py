@@ -29,6 +29,8 @@ class Result:
     end_reason: str
     reference_capacity_mah: float | None
     reference_capacity_delivered_pct: float | None
+    initial_soc_pct: float | None = None
+    estimated_final_soc_pct: float | None = None
 
 def read_csv(content: str) -> list[Sample]:
     reader = csv.DictReader(io.StringIO(content.lstrip("\ufeff"), newline=""))
@@ -60,9 +62,13 @@ def _interp(a: Sample, b: Sample, f: float) -> Sample:
     return Sample(*(x + (y-x)*f for x,y in zip((a.time_s,a.voltage_v,a.current_ma),(b.time_s,b.voltage_v,b.current_ma))))
 
 def analyze(samples: list[Sample], cutoff_v: float | None = None,
-            max_duration_s: float | None = None, reference_mah: float | None = None) -> tuple[Result, list[Sample]]:
+            max_duration_s: float | None = None, reference_mah: float | None = None, initial_soc_pct: float | None = None) -> tuple[Result, list[Sample]]:
     for value, name in ((cutoff_v,"cutoff_v"),(max_duration_s,"max_duration_s"),(reference_mah,"reference_mah")):
         _positive(value, name)
+    if initial_soc_pct is not None and (isinstance(initial_soc_pct, bool) or not math.isfinite(initial_soc_pct) or not 0 <= initial_soc_pct <= 100):
+        raise ValueError("Initial SOC must be between 0 and 100 percent.")
+    if initial_soc_pct is not None and reference_mah is None:
+        raise ValueError("Reference capacity is required with initial SOC.")
     if len(samples) < 2:
         raise ValueError("At least two samples are required.")
     for i, s in enumerate(samples):
@@ -88,9 +94,15 @@ def analyze(samples: list[Sample], cutoff_v: float | None = None,
     dur = points[-1].time_s-first.time_s
     q = math.fsum((b.time_s-a.time_s)*(a.current_ma+b.current_ma)/7200 for a,b in zip(points,points[1:]))
     e = math.fsum((b.time_s-a.time_s)*(a.current_ma*a.voltage_v+b.current_ma*b.voltage_v)/7200 for a,b in zip(points,points[1:]))
+    delivered_pct = q/reference_mah*100 if reference_mah else None
+    remaining = initial_soc_pct-delivered_pct if initial_soc_pct is not None else None
+    if remaining is not None and remaining < -1e-9:
+        remaining = None  # inconsistent supplied capacity/initial SOC; do not manufacture a physical estimate
+    elif remaining is not None:
+        remaining = max(0.0, remaining)
     r = Result(dur,len(points),first.voltage_v,points[-1].voltage_v,min(p.voltage_v for p in points),
                q*3600/dur if dur else 0.0,q,e,reason=="voltage_cutoff",reason,reference_mah,
-               q/reference_mah*100 if reference_mah else None)
+               delivered_pct,initial_soc_pct,remaining)
     if any(isinstance(v,float) and not math.isfinite(v) for v in asdict(r).values()):
         raise ValueError("Numeric overflow in analysis.")
     return r, points
