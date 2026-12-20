@@ -1,28 +1,36 @@
 # OpenBench Lab
 
-**[▶ LAUNCH LIVE WEB APP](https://explorebivab.github.io/openbench-lab/)** · **[READ REFERENCE GUIDE](https://explorebivab.github.io/openbench-lab/web/reference.html)** · **[WEBSITE SOURCE](https://github.com/ExploreBivab/openbench-lab/tree/web-app/web)**
+**[▶ LAUNCH LIVE WEB APP](https://explorebivab.github.io/openbench-lab/)** · **[READ REFERENCE GUIDE](https://explorebivab.github.io/openbench-lab/web/reference.html)** · **[WEBSITE SOURCE](https://github.com/ExploreBivab/openbench-lab/tree/main/web)**
 
 Open-source battery discharge analysis and reporting for engineers, researchers and students. Use the browser studio or the dependency-free offline Python toolkit.
 
 OpenBench Lab turns raw measurement CSVs into traceable capacity and energy calculations, acceptance checks, interactive local analysis, and portable reports. It is intended for lab engineers, hardware students, and validation teams that need repeatable results without a spreadsheet macro or cloud service.
 
-> **Status:** v0.2.0 release candidate. The included measurements are synthetic; no claim of real-world accuracy, hardware compatibility or user adoption is made. Please validate against independently measured reference data before using for decisions.
+> **Status:** v0.3.0 release candidate. The included measurements are synthetic; no claim of real-world accuracy, hardware compatibility or user adoption is made. Please validate against independently measured reference data before using for decisions.
 
 ## Browser workflow — free, no installation
 
-| [📖 Reference guide & formulas](https://explorebivab.github.io/openbench-lab/web/reference.html) | [⬇ Download starter kit](https://explorebivab.github.io/openbench-lab/web/OpenBench_Starter_Kit.zip) | [💻 Browse website source](https://github.com/ExploreBivab/openbench-lab/tree/web-app/web) |
+| [📖 Reference guide & formulas](https://explorebivab.github.io/openbench-lab/web/reference.html) | [⬇ Download starter kit](https://explorebivab.github.io/openbench-lab/web/OpenBench_Starter_Kit.zip) | [💻 Browse website source](https://github.com/ExploreBivab/openbench-lab/tree/main/web) |
 | --- | --- | --- |
-| Understand settings, units and calculations | Blank CSV/Excel templates and sample data | All browser code in the web-app branch |
+| Understand settings, units and calculations | Blank CSV/Excel templates and sample data | All browser code in the default main branch |
 
 No need to clone this repository, install Python, create an account, or send measurements to a server. Upload CSV/Excel (.xlsx), select your measurement columns and units, enter optional battery test criteria, analyze, then download an editable PowerPoint, HTML report, or CSV summary.
 
 **Individual downloads:** [Blank CSV](https://explorebivab.github.io/openbench-lab/web/measurement_template.csv) · [Blank Excel](https://explorebivab.github.io/openbench-lab/web/measurement_template.xlsx) · [Sample workbook](https://explorebivab.github.io/openbench-lab/web/sample_measurements.xlsx).
 
-The default branch `main` contains the original offline Python toolkit. The browser application is maintained separately in [`web-app/web/`](https://github.com/ExploreBivab/openbench-lab/tree/web-app/web). You do not need to change branches to launch the live app. Both are open source. Independent validation remains necessary; sample data are synthetic.
+The default branch `main` contains both the offline Python toolkit and browser application in [`web/`](https://github.com/ExploreBivab/openbench-lab/tree/main/web). You do not need to change branches to launch the live app. Both are open source. Independent validation remains necessary; sample data are synthetic.
 
 ## Estimated final SOC and precision
 
 Enter reference capacity from the datasheet (matching test conditions) and a known initial SOC. Estimated final SOC = initial SOC − 100 × delivered mAh / reference mAh. If either is unknown or the delivered charge exceeds the supplied initial available capacity, the estimate is unavailable. This is a simple coulomb-counting estimate, not a validated SOC model. Voltage displays use three decimal places; original precision is retained for calculations.
+
+## Capacity-based screening and SOC interpretation
+
+**Delivered capacity (%) = 100 × integrated discharge (mAh) / comparable reference capacity (mAh).** Higher means more charge delivered during the observed test, not more remaining. The default illustrative screening bands are PASS ≥75%, PARTIALLY ACCEPTABLE ≥50% and <75%, NOT ACCEPTABLE <50%. Select a stricter 80% pass threshold if required by your approved test procedure. Grade is N/A without reference capacity. These are configurable screening bands, not universal battery standards or safety qualification. Always match load, cutoff, temperature and test duration; an incomplete log gives only observed delivery.
+
+**Estimated final SOC (%) = known initial SOC − delivered capacity (%).** SOC describes remaining charge, not delivered capacity or health. Example: with 10 mAh reference, 100% initial SOC and 8 mAh delivered, delivery is 80% (PASS at 75% or 80%) and estimated remaining SOC is 20%. A fully discharged battery at the specified endpoint can perform well despite low final SOC. A higher final SOC is preferable only when a specified reserve is the objective. Without known initial SOC or with inconsistent inputs, SOC is N/A. Reference capacity should reflect usable capacity under matching conditions; a datasheet rating alone does not validate SOC. SOH is present full-charge capacity divided by rated capacity, not estimated here.
+
+Additional capacity/time acceptance checks remain separate; a capacity grade does not override failed checks. Use unrounded values for grading and 3 decimal places for displayed voltage.
 
 ## Quick start — offline Python toolkit
 
@@ -89,6 +97,7 @@ python -m openbench --version
 
 - `--cutoff-v 2.2`: optional voltage threshold (V).
 - `--max-duration-s 9600`: optional elapsed time cap (s).
+- `--capacity-pass-pct 80 --capacity-partial-pct 50`: choose approved delivered-capacity thresholds.
 - `--initial-soc-pct 100`: known starting SOC (0–100); only use 100 for a known full cell. Requires reference capacity.
 - `--reference-mah 35`: optional user-supplied reference capacity (mAh); don't assume this value for unknown batteries.
 - `--limits examples/limits.json`: optional acceptance criteria.
