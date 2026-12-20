@@ -1,4 +1,4 @@
-import {parseCSV,parseXLSX,extract,analyze,makePptx,fmt,voltageFmt,socFmt,reducePlot} from './engine.mjs';
+import {parseCSV,parseXLSX,extract,analyze,makePptx,fmt,voltageFmt,socFmt,reducePlot} from './engine.mjs?v=0.3.0';
 const $=id=>document.getElementById(id),state={sources:[],sheets:[],runs:[],file:'',opts:{},demo:false};
 const colors=['#166A9C','#0A827C','#A26024','#7D5ABC','#BA435F','#54768A'];const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function status(msg=''){$('status').textContent=msg;}
