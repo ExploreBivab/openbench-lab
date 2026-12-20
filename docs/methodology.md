@@ -32,3 +32,6 @@ If a reference capacity C is provided, delivered percentage = 100 Q/C, which may
 - Data beyond the analysis endpoint is not included; endpoints prior to recording are not inferred.
 - Compare only matched load, cutoff, temperature, sampling and cell conditions. An early end-of-data is not equivalent to surviving a specified test.
 - Results do not substitute for electrical or battery safety qualification.
+
+### Estimated remaining SOC
+With both known initial SOC (%) and a supplied reference capacity (mAh), estimated final SOC = initial SOC − 100 Q/C. No estimate is shown if either input is missing or measured charge exceeds the available initial capacity. The model assumes capacity is valid under the test conditions; it is not a validated absolute SOC estimate. Voltage labels use three decimal places without rounding input measurements.

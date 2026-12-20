@@ -64,3 +64,12 @@ class CoreTest(unittest.TestCase):
         self.assertFalse(evaluate(r,{"min_duration_s":3601})["passed"])
         for limits in ({},{"fake":1},{"min_duration_s":True},{"min_duration_s":-1}):
             with self.assertRaises(ValueError): evaluate(r,limits)
+
+    def test_estimated_soc_requires_inputs(self):
+        data=samples((0,3.123,10),(3600,2.987,10))
+        self.assertIsNone(analyze(data, reference_mah=20)[0].estimated_final_soc_pct)
+        self.assertEqual(analyze(data, reference_mah=20, initial_soc_pct=100)[0].estimated_final_soc_pct,50)
+        self.assertEqual(analyze(data, reference_mah=20, initial_soc_pct=80)[0].estimated_final_soc_pct,30)
+        self.assertIsNone(analyze(data, reference_mah=5, initial_soc_pct=100)[0].estimated_final_soc_pct)
+        for kwargs in ({"initial_soc_pct":100},{"reference_mah":20,"initial_soc_pct":101},{"reference_mah":20,"initial_soc_pct":-1}):
+            with self.assertRaises(ValueError): analyze(data,**kwargs)

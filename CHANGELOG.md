@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+- Three-decimal voltage display and full-precision integration.
+- Optional initial SOC and conditional estimated final SOC in reports and exports.
+- Browser workflow, templates and reference guide.
+
+
 ## 0.1.0 — Initial release candidate
 - Strict time/voltage/current CSV parser.
 - Numerical capacity/energy integration with interpolated cutoff and duration limit.
