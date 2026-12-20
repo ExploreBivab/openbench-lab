@@ -45,3 +45,9 @@ class IntegrationTest(unittest.TestCase):
                 with self.assertRaises(HTTPError) as err: urlopen(evil)
                 self.assertEqual(err.exception.code,403)
             finally: server.shutdown();thread.join()
+
+    def test_soc_and_voltage_report(self):
+        data=process({"csv":"time_s,voltage_v,current_ma\n0,3.123,10\n3600,2.987,10","reference_mah":20,"initial_soc_pct":100})
+        self.assertEqual(data["summary"]["estimated_final_soc_pct"],50)
+        self.assertIn("2.987 V",data["html"])
+        self.assertIn("Estimated final SOC",data["html"])
