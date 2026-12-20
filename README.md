@@ -6,7 +6,7 @@ Open-source battery discharge analysis and reporting for engineers, researchers 
 
 OpenBench Lab turns raw measurement CSVs into traceable capacity and energy calculations, acceptance checks, interactive local analysis, and portable reports. It is intended for lab engineers, hardware students, and validation teams that need repeatable results without a spreadsheet macro or cloud service.
 
-> **Status:** v0.1.0 initial release candidate. The included measurements are synthetic; no claim of real-world accuracy, hardware compatibility or user adoption is made. Please validate against independently measured reference data before using for decisions.
+> **Status:** v0.2.0 release candidate. The included measurements are synthetic; no claim of real-world accuracy, hardware compatibility or user adoption is made. Please validate against independently measured reference data before using for decisions.
 
 ## Browser workflow — free, no installation
 
@@ -19,6 +19,10 @@ No need to clone this repository, install Python, create an account, or send mea
 **Individual downloads:** [Blank CSV](https://explorebivab.github.io/openbench-lab/web/measurement_template.csv) · [Blank Excel](https://explorebivab.github.io/openbench-lab/web/measurement_template.xlsx) · [Sample workbook](https://explorebivab.github.io/openbench-lab/web/sample_measurements.xlsx).
 
 The default branch `main` contains the original offline Python toolkit. The browser application is maintained separately in [`web-app/web/`](https://github.com/ExploreBivab/openbench-lab/tree/web-app/web). You do not need to change branches to launch the live app. Both are open source. Independent validation remains necessary; sample data are synthetic.
+
+## Estimated final SOC and precision
+
+Enter reference capacity from the datasheet (matching test conditions) and a known initial SOC. Estimated final SOC = initial SOC − 100 × delivered mAh / reference mAh. If either is unknown or the delivered charge exceeds the supplied initial available capacity, the estimate is unavailable. This is a simple coulomb-counting estimate, not a validated SOC model. Voltage displays use three decimal places; original precision is retained for calculations.
 
 ## Quick start — offline Python toolkit
 
@@ -68,7 +72,7 @@ time_s,voltage_v,current_ma
 | Delivered energy | Trapezoidal sampled-power integration, mWh |
 | Voltage cutoff | First crossing; interpolate voltage, current and time |
 | Duration limit | Clip at specified elapsed seconds |
-| Reference capacity | Optional; reports delivered percentage of supplied reference, not remaining SOC |
+| Reference capacity | Optional; reports delivered percentage of supplied reference and, with known initial SOC, estimated final SOC |
 | Acceptance criteria | Explicit threshold values, machine-readable checks |
 | Multi-file comparison | Generates individual reports, a shared-axis plot and a comparison CSV |
 | Local dashboard | Import/paste data, preview report, export HTML/JSON |
@@ -85,6 +89,7 @@ python -m openbench --version
 
 - `--cutoff-v 2.2`: optional voltage threshold (V).
 - `--max-duration-s 9600`: optional elapsed time cap (s).
+- `--initial-soc-pct 100`: known starting SOC (0–100); only use 100 for a known full cell. Requires reference capacity.
 - `--reference-mah 35`: optional user-supplied reference capacity (mAh); don't assume this value for unknown batteries.
 - `--limits examples/limits.json`: optional acceptance criteria.
 - `--out results`: output folder; existing same-named output files are overwritten.
@@ -112,4 +117,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [roadmap](docs/roadmap.md). Issues an
 
 ## License and authorship
 
-MIT. This initial implementation was prepared with AI assistance for human review and maintenance. Contributions should be reviewed and tested by their authors. No association with OpenAI, instrument manufacturers, or battery vendors is implied.
+Licensed under the MIT License. Contributions should be reviewed and tested before submission. See LICENSE for details.
