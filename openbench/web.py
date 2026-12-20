@@ -24,10 +24,10 @@ body{margin:0;background:#eef3f7;color:var(--ink);font:15px system-ui,-apple-sys
 <h2 style="margin:20px 0 5px">Analysis settings</h2>
 <div class="formrow"><div><label for="cutoff">Cutoff voltage (V)</label><input id="cutoff" type="number" min="0.000001" step="any" placeholder="Optional"></div><div><label for="duration">Time limit (min)</label><input id="duration" type="number" min="0.000001" step="any" placeholder="Optional"></div></div>
 <label for="reference">Reference capacity (mAh)</label><input id="reference" type="number" min="0.000001" step="any" placeholder="Rated capacity from datasheet"><label for="initial">Initial SOC (%)</label><input id="initial" type="number" min="0" max="100" step="any" placeholder="Known starting SOC"><p class="hint">Use 100 only if the cell is known to start fully charged. Estimated final SOC requires both inputs.</p>
-<details><summary>Acceptance criteria (optional)</summary><label for="minq">Minimum delivered capacity (mAh)</label><input id="minq" type="number" min="0" step="any"><label for="mint">Minimum duration (min)</label><input id="mint" type="number" min="0" step="any"></details>
+<label for="passpct">Capacity pass threshold (%)</label><input id="passpct" type="number" min="0" max="100" value="75" step="any"><label for="partialpct">Partial threshold (%)</label><input id="partialpct" type="number" min="0" max="100" value="50" step="any"><p class="hint">Illustrative delivery screening, not remaining SOC. Set 80% for a stricter approved protocol.</p><details><summary>Additional acceptance criteria (optional)</summary><label for="minq">Minimum delivered capacity (mAh)</label><input id="minq" type="number" min="0" step="any"><label for="mint">Minimum duration (min)</label><input id="mint" type="number" min="0" step="any"></details>
 <button class="primary" id="run" type="submit">Analyze dataset</button><p id="status" role="status" aria-live="polite"></p></form>
 <div><div class="toolbar"><h2>Analysis report</h2><div class="actions"><button id="html" disabled>Export HTML</button><button id="json" disabled>Export JSON</button></div></div><div id="empty" class="empty"><strong>No dataset analyzed</strong>Choose a CSV or load the synthetic example to start.</div><iframe title="Analysis report" id="preview" sandbox hidden></iframe></div></div>
-<footer>OpenBench Lab v0.2.0 · All analysis runs locally. Results are measured-interval estimates, not battery certification.</footer></main>
+<footer>OpenBench Lab v0.3.0 · All analysis runs locally. Results are measured-interval estimates, not battery certification.</footer></main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -36,11 +36,11 @@ function resetReport(){report=null;$("html").disabled=true;$("json").disabled=tr
 $("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1500000){$("status").textContent="File too large (1.5 MB limit).";return;}try{$("csv").value=await f.text();name=f.name;$("status").textContent="";resetReport();}catch(err){$("status").textContent=err.message;}});
 $("demo").onclick=()=>{$("csv").value=__DEMO__;$("cutoff").value="2.2";$("duration").value="";$("reference").value="10";$("initial").value="100";$("minq").value="5";$("mint").value="30";name="synthetic-example.csv";$("file").value="";$("status").textContent="";resetReport();};
 $("csv").addEventListener("input",()=>{name="pasted-data.csv";$("file").value="";resetReport();});
-for(const field of ["cutoff","duration","reference","initial","minq","mint"]){$(field).addEventListener("input",resetReport);}
+for(const field of ["cutoff","duration","reference","initial","passpct","partialpct","minq","mint"]){$(field).addEventListener("input",resetReport);}
 const value=id=>$(id).value===""?null:Number($(id).value);
 $("form").addEventListener("submit",async e=>{e.preventDefault();resetReport();$("status").textContent="Analyzing…";$("run").disabled=true;try{
 const limits={};if(value("minq")!==null)limits.min_delivered_mah=value("minq");if(value("mint")!==null)limits.min_duration_s=value("mint")*60;
-const res=await fetch("/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,csv:$("csv").value,cutoff_v:value("cutoff"),max_duration_s:value("duration")===null?null:value("duration")*60,reference_mah:value("reference"),initial_soc_pct:value("initial"),limits:Object.keys(limits).length?limits:null})});
+const res=await fetch("/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,csv:$("csv").value,cutoff_v:value("cutoff"),max_duration_s:value("duration")===null?null:value("duration")*60,reference_mah:value("reference"),initial_soc_pct:value("initial"),capacity_pass_pct:value("passpct"),capacity_partial_pct:value("partialpct"),limits:Object.keys(limits).length?limits:null})});
 const data=await res.json();if(!res.ok)throw Error(data.error||"Analysis failed");report=data;$("preview").srcdoc=data.html;$("preview").hidden=false;$("empty").hidden=true;$("html").disabled=false;$("json").disabled=false;$("status").textContent="";
 }catch(err){$("status").textContent=err.message;}finally{$("run").disabled=false;}});
 function download(value,filename,type){const u=URL.createObjectURL(new Blob([value],{type}));const a=document.createElement("a");a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
@@ -54,8 +54,8 @@ def process(payload):
     if not isinstance(name,str) or len(name)>250:
         raise ValueError("Invalid dataset name.")
     options=[]
-    for key in ("cutoff_v","max_duration_s","reference_mah","initial_soc_pct"):
-        v=payload.get(key)
+    for key in ("cutoff_v","max_duration_s","reference_mah","initial_soc_pct","capacity_pass_pct","capacity_partial_pct"):
+        v=payload.get(key, {"capacity_pass_pct":75,"capacity_partial_pct":50}.get(key))
         if v is not None and (isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v)):
             raise ValueError(f"Invalid {key}.")
         options.append(v)

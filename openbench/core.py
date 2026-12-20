@@ -31,6 +31,9 @@ class Result:
     reference_capacity_delivered_pct: float | None
     initial_soc_pct: float | None = None
     estimated_final_soc_pct: float | None = None
+    capacity_grade: str = "NOT EVALUATED"
+    capacity_pass_pct: float = 75.0
+    capacity_partial_pct: float = 50.0
 
 def read_csv(content: str) -> list[Sample]:
     reader = csv.DictReader(io.StringIO(content.lstrip("\ufeff"), newline=""))
@@ -62,13 +65,15 @@ def _interp(a: Sample, b: Sample, f: float) -> Sample:
     return Sample(*(x + (y-x)*f for x,y in zip((a.time_s,a.voltage_v,a.current_ma),(b.time_s,b.voltage_v,b.current_ma))))
 
 def analyze(samples: list[Sample], cutoff_v: float | None = None,
-            max_duration_s: float | None = None, reference_mah: float | None = None, initial_soc_pct: float | None = None) -> tuple[Result, list[Sample]]:
+            max_duration_s: float | None = None, reference_mah: float | None = None, initial_soc_pct: float | None = None, capacity_pass_pct: float = 75.0, capacity_partial_pct: float = 50.0) -> tuple[Result, list[Sample]]:
     for value, name in ((cutoff_v,"cutoff_v"),(max_duration_s,"max_duration_s"),(reference_mah,"reference_mah")):
         _positive(value, name)
     if initial_soc_pct is not None and (isinstance(initial_soc_pct, bool) or not math.isfinite(initial_soc_pct) or not 0 <= initial_soc_pct <= 100):
         raise ValueError("Initial SOC must be between 0 and 100 percent.")
     if initial_soc_pct is not None and reference_mah is None:
         raise ValueError("Reference capacity is required with initial SOC.")
+    if not all(isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x) for x in (capacity_pass_pct,capacity_partial_pct)) or not 0 <= capacity_partial_pct < capacity_pass_pct <= 100:
+        raise ValueError("Capacity thresholds require 0 <= partial < pass <= 100.")
     if len(samples) < 2:
         raise ValueError("At least two samples are required.")
     for i, s in enumerate(samples):
@@ -102,10 +107,16 @@ def analyze(samples: list[Sample], cutoff_v: float | None = None,
         remaining = max(0.0, remaining)
     r = Result(dur,len(points),first.voltage_v,points[-1].voltage_v,min(p.voltage_v for p in points),
                q*3600/dur if dur else 0.0,q,e,reason=="voltage_cutoff",reason,reference_mah,
-               delivered_pct,initial_soc_pct,remaining)
+               delivered_pct,initial_soc_pct,remaining,capacity_grade(delivered_pct,capacity_pass_pct,capacity_partial_pct),capacity_pass_pct,capacity_partial_pct)
     if any(isinstance(v,float) and not math.isfinite(v) for v in asdict(r).values()):
         raise ValueError("Numeric overflow in analysis.")
     return r, points
+
+def capacity_grade(pct, pass_pct=75.0, partial_pct=50.0):
+    if pct is None: return "NOT EVALUATED"
+    if pct >= pass_pct or math.isclose(pct,pass_pct,rel_tol=1e-12,abs_tol=1e-12): return "PASS"
+    if pct >= partial_pct or math.isclose(pct,partial_pct,rel_tol=1e-12,abs_tol=1e-12): return "PARTIALLY ACCEPTABLE"
+    return "NOT ACCEPTABLE"
 
 def evaluate(result: Result, limits: dict) -> dict:
     """Evaluate only explicit metrics. No missing data is treated as passing."""
