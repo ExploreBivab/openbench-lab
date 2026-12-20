@@ -1,0 +1,24 @@
+name: MATLAB numerical benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/benchmark*'
+      - 'web/engine.mjs'
+      - 'web/sample_cell_*.csv'
+      - '.github/workflows/matlab-benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          release: R2025b
+      - uses: matlab-actions/run-command@v2
+        with:
+          command: disp(version); run('docs/benchmark.m')
